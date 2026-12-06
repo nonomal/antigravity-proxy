@@ -1,0 +1,43 @@
+// @ts-check
+"use strict";
+
+/**
+ * 监控共享模块加载器（沿用 lib/core.js 模式）。
+ * - 打包后 VSIX 内：从 ../media/monitor-core.js 与 ./shared/*.js 加载；
+ * - 仓库内开发与单测：直接加载 ../../shared/*.js（唯一源文件，避免漂移）。
+ */
+
+function loadModule(packagedPath, devPath) {
+  try {
+    // eslint-disable-next-line global-require
+    return require(packagedPath);
+  } catch {
+    // eslint-disable-next-line global-require
+    return require(devPath);
+  }
+}
+
+const MonitorCore = loadModule("../media/monitor-core.js", "../../shared/monitor-core.js");
+const AnnouncementCore = loadModule("./shared/announcement-core.js", "../../shared/announcement-core.js");
+const SessionReaderMod = loadModule("./shared/session-reader.js", "../../shared/session-reader.js");
+// 会话摘要位：数据层（只读数值）与纯逻辑核心（页面注入脚本也使用同一份 summary-core.js）
+const SummaryDataMod = loadModule("./shared/summary-data.js", "../../shared/summary-data.js");
+const SummaryCore = loadModule("../media/summary-core.js", "../../shared/summary-core.js");
+const SessionActivity = loadModule("./shared/session-activity.js", "../../shared/session-activity.js");
+
+// 模型价目同步：从 models.dev 取官方价目并精简缓存（纯逻辑，联网由调用方注入 fetcher）
+const PriceSync = loadModule("./shared/price-sync.js", "../../shared/price-sync.js");
+
+// 提示词优化：流程核心（模型层 optimizer-llm.js、项目层 optimizer-project.js 、用量账本 optimizer-usage.js 与优化历史 optimizer-history.js 由它按同目录引用）
+const PromptOptimizerCore = loadModule("./shared/prompt-optimizer-core.js", "../../shared/prompt-optimizer-core.js");
+
+module.exports = {
+  MonitorCore,
+  AnnouncementCore,
+  SessionReaderMod,
+  SummaryDataMod,
+  SummaryCore,
+  SessionActivity,
+  PriceSync,
+  PromptOptimizerCore,
+};

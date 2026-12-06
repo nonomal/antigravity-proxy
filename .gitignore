@@ -26,6 +26,8 @@
 ipch/
 obj/
 [Ll]ib
+# IDE 插件源码目录与 VS 产物目录同名，需显式保留，否则干净克隆/CI 打出的 VSIX 缺少全部模块
+!resources/ide-extension/lib/
 [Bb]in
 [Dd]ebug*/
 [Rr]elease*/
@@ -42,9 +44,14 @@ Ankh.NoLoad
 
 #Visual Studio Code files
 .vscode/
+.idea/
+.sanshu-memory/
 
 #输出文件
 output/
+output-lite/
+build-x64-lite/
+build-x86-lite/
 log/
 
 *.zip
@@ -53,3 +60,23 @@ log/
 build/
 build-x64/
 build-x86/
+build-tests/
+build-process-name-tests/
+build-codex-x64/
+build-compatibility-tests*/
+.codex-tools/
+antigravity-oauth-183232-evidence/*
+antigravity-oauth-ab-20260901-191347/
+
+# Launcher runtime artifacts
+*.exe
+*.ico
+app_path.txt
+agy_path.txt
+*.pref
+
+.tmp*/
+
+docs/*
+# Lite 精简版说明：随 Lite 包发布为 README-LITE.md，build.ps1 -Lite 依赖它，必须进入版本库
+!docs/lite-build.md

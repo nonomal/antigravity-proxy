@@ -13,6 +13,18 @@
 - **状态**: **已通过 Ring Buffer 策略修复** (2026-01-11)
 - **修复说明**: 使用循环复用的地址池策略，游标回绕时自动覆盖旧映射并清理反向索引
 
+### ~~TD-008: IOCP 状态检查缺失~~ ✅ 已修复
+- **文件**: `src/hooks/Hooks.cpp`
+- **问题**: `GetQueuedCompletionStatusEx` 未检查 `OVERLAPPED_ENTRY.Internal`，失败事件仍握手
+- **状态**: **已修复** (2026-01-23)
+- **修复说明**: 失败事件直接清理上下文；成功事件才执行握手
+
+### ~~TD-009: FakeIP 跨进程映射缺失~~ ✅ 已修复
+- **文件**: `src/network/FakeIP.hpp`
+- **问题**: 多进程场景下 FakeIP 映射仅存在于单进程，导致 `GetDomain` 未命中
+- **状态**: **已修复** (2026-01-23)
+- **修复说明**: 引入跨进程共享映射，未命中时回填本进程缓存
+
 ### TD-002: ConnectEx 异步上下文泄漏
 - **文件**: `src/hooks/Hooks.cpp:77,212-224`
 - **问题**: `g_connectExPending` 在连接超时/取消时不清理
@@ -24,6 +36,16 @@
 - **问题**: `g_loggedSkipProcesses` 只增不删
 - **触发**: 大量不同进程名创建
 - **修复**: 设置最大条目数或定期清理
+
+### ~~TD-008: IOCP 完成事件状态检查缺失~~ ✅ 已修复
+- **文件**: `src/hooks/Hooks.cpp` (`DetourGetQueuedCompletionStatusEx`, `DetourGetQueuedCompletionStatus`)
+- **问题**: ~~未检查 `OVERLAPPED_ENTRY.Internal` (NTSTATUS)，连接失败时仍尝试握手~~
+- **状态**: **已修复** (2026-01-23)
+- **修复说明**: 
+  - 检查 IOCP 完成状态，STATUS_SUCCESS=0 才执行握手
+  - 连接失败时清理上下文并跳过（不阻断整个批次）
+  - 在 `DoProxyHandshake` 添加 `getpeername()` 预检
+  - 修复 `FakeIP::IsFakeIP()` 潜在 data race（加锁）
 
 ---
 
@@ -57,6 +79,6 @@
 
 ## 修复优先级建议
 
-1. **短期**: TD-001 (FakeIP 上限)
-2. **中期**: TD-002, TD-003 (Map 清理)
-3. **长期**: TD-004 (日志轮转)
+1. **短期**: TD-002, TD-003 (Map 清理)
+2. **中期**: TD-004 (日志轮转)
+3. **长期**: TD-005/TD-006/TD-007（稳态清理与兼容性）

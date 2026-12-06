@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agp": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server.js",
+        "--data-dir=${PLUGIN_DATA}"
+      ]
+    }
+  }
+}
